@@ -1492,6 +1492,16 @@ function executeCustomReport() {
     if (deptFilter !== 'All') trans = trans.filter(t => t.department === deptFilter);
     if (startFilter) trans = trans.filter(t => new Date(t.date) >= new Date(startFilter));
     if (endFilter) trans = trans.filter(t => new Date(t.date) <= new Date(endFilter));
+    if (catFilter !== 'All') {
+      trans = trans.filter(t => {
+        const erp = db.erpOperations.find(op => op.id === t.sourceRecord);
+        if (erp) {
+          const factor = db.emissionFactors.find(f => f.name === erp.factorLink);
+          if (factor && (factor.category === catFilter || factor.name === catFilter)) return true;
+        }
+        return false;
+      });
+    }
     
     if (trans.length > 0) {
       recordsFound = true;
@@ -1519,6 +1529,14 @@ function executeCustomReport() {
       const deptEmployees = db.users.filter(u => u.department === deptFilter).map(u => u.name);
       participations = participations.filter(p => deptEmployees.includes(p.employee));
     }
+    if (catFilter !== 'All') {
+      participations = participations.filter(p => {
+        const activity = db.csrActivities.find(act => act.title === p.activity);
+        return activity && activity.category === catFilter;
+      });
+    }
+    if (startFilter) participations = participations.filter(p => new Date(p.completionDate) >= new Date(startFilter));
+    if (endFilter) participations = participations.filter(p => new Date(p.completionDate) <= new Date(endFilter));
     
     if (participations.length > 0) {
       recordsFound = true;
@@ -1546,6 +1564,12 @@ function executeCustomReport() {
     if (deptFilter !== 'All') {
       const deptEmployees = db.users.filter(u => u.department === deptFilter).map(u => u.name);
       challenges = challenges.filter(c => deptEmployees.includes(c.employee));
+    }
+    if (catFilter !== 'All') {
+      challenges = challenges.filter(c => {
+        const chal = db.challenges.find(ch => ch.title === c.challenge);
+        return chal && chal.category === catFilter;
+      });
     }
     
     if (challenges.length > 0) {
