@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoSphere | ESG Management & Gamification Platform</title>
+  
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="index.css">
+  
+  <!-- Icons and Charts CDNs -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <i data-lucide="globe"></i>
+        <span>EcoSphere</span>
+      </div>
+      
+      <nav class="sidebar-menu">
+        <a class="sidebar-item active dashboard-menu" onclick="switchPanel('dashboard')">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </a>
+        
+        <a class="sidebar-item" onclick="switchPanel('operations')">
+          <i data-lucide="database"></i>
+          <span>ERP Operations</span>
+        </a>
+        
+        <a class="sidebar-item env-menu" onclick="switchPanel('environmental')">
+          <i data-lucide="leaf"></i>
+          <span>Environmental</span>
+        </a>
+        
+        <a class="sidebar-item soc-menu" onclick="switchPanel('social')">
+          <i data-lucide="users"></i>
+          <span>Social (CSR)</span>
+        </a>
+        
+        <a class="sidebar-item gov-menu" onclick="switchPanel('governance')">
+          <i data-lucide="shield-check"></i>
+          <span>Governance</span>
+        </a>
+        
+        <a class="sidebar-item gam-menu" onclick="switchPanel('gamification')">
+          <i data-lucide="trophy"></i>
+          <span>Gamification</span>
+        </a>
+        
+        <a class="sidebar-item" onclick="switchPanel('reports')">
+          <i data-lucide="file-bar-chart"></i>
+          <span>Reports & Analytics</span>
+        </a>
+        
+        <a class="sidebar-item" onclick="switchPanel('settings')">
+          <i data-lucide="settings"></i>
+          <span>Settings & Admin</span>
+        </a>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <div>EcoSphere ESG v1.0</div>
+        <div style="margin-top: 4px; opacity: 0.6;">Local Environment</div>
+      </div>
+    </aside>
+    
+    <!-- Main Viewport -->
+    <main class="main-viewport">
+      
+      <!-- Header Area -->
+      <header class="header">
+        <div class="header-title-section">
+          <h1 id="viewport-title">Dashboard</h1>
+        </div>
+        
+        <div class="header-controls">
+          <!-- Role & User Switcher -->
+          <div class="user-switch-container">
+            <i data-lucide="user-cog" style="width: 16px; height: 16px; color: var(--text-muted);"></i>
+            <label for="role-select">Identity:</label>
+            <select id="role-select" class="user-select" onchange="handleUserChange(this.value)">
+              <option value="Admin">Administrator (Manager)</option>
+              <!-- Filled dynamically by app.js -->
+            </select>
+          </div>
+          
+          <!-- XP/Points indicators (dynamic in JS) -->
+          <div id="user-stats-container" style="display: flex; gap: 10px;">
+            <!-- Rendered when role is employee -->
+          </div>
+          
+          <!-- Notification Bell -->
+          <div class="notification-bell" onclick="toggleNotifications()">
+            <i data-lucide="bell" style="width: 20px; height: 20px; color: var(--text-main);"></i>
+            <span class="notification-badge" id="notification-count">0</span>
+          </div>
+          
+          <!-- Dropdown Notifications Menu -->
+          <div class="notification-dropdown" id="notification-dropdown">
+            <div class="notification-header">
+              <span>Notifications</span>
+              <span style="font-weight: normal; font-size: 0.75rem; color: var(--color-soc); cursor: pointer;" onclick="clearNotifications()">Clear All</span>
+            </div>
+            <ul class="notification-list" id="notification-list">
+              <!-- Rendered dynamically -->
+            </ul>
+            <div class="notification-footer" onclick="switchPanel('settings')">Notification Settings</div>
+          </div>
+        </div>
+      </header>
+      
+      <!-- Panel Views -->
+      
+      <!-- Panel 1: Dashboard -->
+      <section id="dashboard-panel" class="content-panel active">
+        <!-- Overview Scorecards -->
+        <div class="grid-cols-4">
+          <div class="card card-env">
+            <div class="card-title">Overall ESG Score</div>
+            <div class="card-value score-value" id="dash-esg-score">--</div>
+            <div class="card-subtext"><i data-lucide="trending-up"></i> Weighted Average Score</div>
+          </div>
+          <div class="card card-env">
+            <div class="card-title">Environmental Score</div>
+            <div class="card-value score-env" id="dash-env-score">--</div>
+            <div class="card-subtext"><i data-lucide="leaf"></i> Carbon & Sustainability</div>
+          </div>
+          <div class="card card-soc">
+            <div class="card-title">Social Score</div>
+            <div class="card-value score-soc" id="dash-soc-score">--</div>
+            <div class="card-subtext"><i data-lucide="heart"></i> Employees & CSR</div>
+          </div>
+          <div class="card card-gov">
+            <div class="card-title">Governance Score</div>
+            <div class="card-value score-gov" id="dash-gov-score">--</div>
+            <div class="card-subtext"><i data-lucide="shield-check"></i> Policies & Audits</div>
+          </div>
+        </div>
+        
+        <!-- Charts & Leaderboards -->
+        <div class="dashboard-grid">
+          <!-- ESG Trends Chart -->
+          <div class="card chart-card">
+            <div class="card-title" style="margin-bottom: 20px;">ESG Score Distribution & Department Rankings</div>
+            <div class="chart-wrapper">
+              <canvas id="dashboardChart"></canvas>
+            </div>
+          </div>
+          
+          <!-- Leaderboard widget -->
+          <div class="card" style="display: flex; flex-direction: column;">
+            <div class="card-title" style="margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between;">
+              <span>XP Leaderboard</span>
+              <i data-lucide="award" style="color: var(--color-gam);"></i>
+            </div>
+            <div class="leaderboard-list" id="dashboard-leaderboard">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+        
+        <!-- Department Performance Table -->
+        <div class="panel-header-section" style="margin-top: 20px;">
+          <div class="panel-header-title">
+            <h3>Department ESG Scorecards</h3>
+            <p>ESG score breakdowns per organizational department</p>
+          </div>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Department</th>
+                <th>Env Score</th>
+                <th>Social Score</th>
+                <th>Gov Score</th>
+                <th>Total ESG Score</th>
+                <th>Head</th>
+                <th>Headcount</th>
+              </tr>
+            </thead>
+            <tbody id="dept-scorecard-table">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+      
+      <!-- Panel 2: ERP Operations Simulator -->
+      <section id="operations-panel" class="content-panel">
+        <div class="panel-header-section">
+          <div class="panel-header-title">
+            <h2>ERP Operations Simulator</h2>
+            <p>Simulate transactions from operational ERP modules (Purchases, Manufacturing, Expense, Fleet). Generating records automatically creates linked carbon transactions when Auto Emission Calculation is toggled ON.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('erp')">
+            <i data-lucide="plus"></i> Log ERP Record
+          </button>
+        </div>
+        
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Record ID</th>
+                <th>Type</th>
+                <th>Description / Details</th>
+                <th>Value</th>
+                <th>Unit</th>
+                <th>Linked Emission Factor</th>
+                <th>Department</th>
+                <th>Date</th>
+                <th>Emission Status</th>
+              </tr>
+            </thead>
+            <tbody id="erp-transactions-table">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+      
+      <!-- Panel 3: Environmental -->
+      <section id="environmental-panel" class="content-panel">
+        <div class="tab-container">
+          <button class="tab-btn active tab-env" onclick="switchSubTab('env', 'transactions')">Carbon Transactions</button>
+          <button class="tab-btn tab-env" onclick="switchSubTab('env', 'factors')">Emission Factors</button>
+          <button class="tab-btn tab-env" onclick="switchSubTab('env', 'products')">Product ESG Profiles</button>
+          <button class="tab-btn tab-env" onclick="switchSubTab('env', 'goals')">Sustainability Goals</button>
+        </div>
+        
+        <!-- Subtab 1: Carbon Transactions -->
+        <div id="env-transactions-tab" class="tab-content active">
+          <div class="panel-header-section">
+            <div class="panel-header-title">
+              <h3>Carbon Transactions Ledger</h3>
+              <p>Stores calculated Scope 1, 2, and 3 emissions tied to business operations.</p>
+            </div>
+            <button class="btn btn-primary" id="add-carbon-btn" onclick="openModal('carbon')">
+              <i data-lucide="plus"></i> Add Manual Transaction
+            </button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Source Record</th>
+                  <th>Source Module</th>
+                  <th>Quantity / Activity</th>
+                  <th>Calculated Emission (kg CO2e)</th>
+                  <th>Department</th>
+                </tr>
+              </thead>
+              <tbody id="carbon-transactions-table">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <!-- Subtab 2: Emission Factors -->
+        <div id="env-factors-tab" class="tab-content">
+          <div class="panel-header-section">
+            <div class="panel-header-title">
+              <h3>Emission Factors Catalog</h3>
+              <p>Greenhouse gas multipliers used for translating activity levels into carbon emissions.</p>
+            </div>
+            <button class="btn btn-primary admin-only" onclick="openModal('factor')">
+              <i data-lucide="plus"></i> Add Emission Factor
+            </button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Category</th>
+                  <th>Multiplier Factor</th>
+                  <th>Unit</th>
+                  <th>Description</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="factors-table">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <!-- Subtab 3: Product ESG Profiles -->
+        <div id="env-products-tab" class="tab-content">
+          <div class="panel-header-section">
+            <div class="panel-header-title">
+              <h3>Product ESG Profiles</h3>
+              <p>Sustainability parameters linked to manufacturing inputs and retail products.</p>
+            </div>
+            <button class="btn btn-primary admin-only" onclick="openModal('product')">
+              <i data-lucide="plus"></i> Add Product Profile
+            </button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Product Name</th>
+                  <th>Carbon Footprint</th>
+                  <th>Recyclable</th>
+                  <th>Supplier ESG Rating</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="products-table">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <!-- Subtab 4: Sustainability Goals -->
+        <div id="env-goals-tab" class="tab-content">
+          <div class="panel-header-section">
+            <div class="panel-header-title">
+              <h3>Sustainability Goals</h3>
+              <p>Measurable environmental targets set for departments.</p>
+            </div>
+            <button class="btn btn-primary admin-only" onclick="openModal('goal')">
+              <i data-lucide="plus"></i> Create Goal
+            </button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Goal Target</th>
+                  <th>Category</th>
+                  <th>Target Value</th>
+                  <th>Current Value</th>
+                  <th>Progress</th>
+                  <th>Deadline</th>
+                  <th>Assigned Department</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="goals-table">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Panel 4: Social -->
+      <section id="social-panel" class="content-panel">
+        <div class="tab-container">
+          <button class="tab-btn active tab-soc" onclick="switchSubTab('soc', 'csr')">CSR Activities</button>
+          <button class="tab-btn tab-soc" onclick="switchSubTab('soc', 'participation')">Employee Participation</button>
+          <button class="tab-btn tab-soc" onclick="switchSubTab('soc', 'diversity')">Diversity & Engagement</button>
+        </div>
+        
+        <!-- Subtab 1: CSR Activities -->
+        <div id="soc-csr-tab" class="tab-content active">
+          <div class="panel-header-section">
+            <div class="panel-header-title">
+              <h3>Corporate Social Responsibility (CSR) Activities</h3>
+              <p>Upcoming and completed community outreach and engagement initiatives.</p>
+            </div>
+            <button class="btn btn-soc admin-only" onclick="openModal('csr')">
+              <i data-lucide="plus"></i> Plan CSR Activity
+            </button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Activity Title</th>
+                  <th>Description</th>
+                  <th>Category</th>
+                  <th>Event Date</th>
+                  <th>Organizer</th>
+                  <th>Points Offered</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="csr-activities-table">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <!-- Subtab 2: Employee Participation -->
+        <div id="soc-participation-tab" class="tab-content">
+          <div class="panel-header-section">
+            <div class="panel-header-title">
+              <h3>CSR Participation Tracking</h3>
+              <p>Logs and verifies employee involvement in organized CSR activities.</p>
+            </div>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>CSR Activity</th>
+                  <th>Proof File</th>
+                  <th>Completion Date</th>
+                  <th>Points Earned</th>
+                  <th>Approval Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="csr-participations-table">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <!-- Subtab 3: Diversity & Engagement -->
+        <div id="soc-diversity-tab" class="tab-content">
+          <div class="panel-header-section">
+            <div class="panel-header-title">
+              <h3>Diversity & Engagement Metrics</h3>
+              <p>Statistical summaries of workplace diversity and training completion rates.</p>
+            </div>
+          </div>
+          
+          <div class="grid-cols-3">
+            <div class="card card-soc">
+              <div class="card-title">Gender Diversity Ratio</div>
+              <div class="card-value" style="color: var(--color-soc); font-size: 1.8rem; margin-top: 10px;">42% / 58%</div>
+              <div class="card-subtext"><i data-lucide="info"></i> Female to Male Representation</div>
+            </div>
+            <div class="card card-soc">
+              <div class="card-title">Training Completion Rate</div>
+              <div class="card-value" style="color: var(--color-soc); font-size: 1.8rem; margin-top: 10px;">87.5%</div>
+              <div class="card-subtext"><i data-lucide="check-square"></i> Mandatory Training Programs</div>
+            </div>
+            <div class="card card-soc">
+              <div class="card-title">Average Engagement Score</div>
+              <div class="card-value" style="color: var(--color-soc); font-size: 1.8rem; margin-top: 10px;">4.2 / 5.0</div>
+              <div class="card-subtext"><i data-lucide="smile"></i> Employee Satisfaction Index</div>
+            </div>
+          </div>
+          
+          <!-- Mock Chart -->
+          <div class="card">
+            <div class="card-title" style="margin-bottom: 20px;">Training Programs Overview</div>
+            <div class="table-container" style="border: none; background: none; margin-bottom: 0;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Training Program</th>
+                    <th>Required For</th>
+                    <th>Total Completed</th>
+                    <th>Success Rate</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Code of Conduct 2026</td>
+                    <td>All Employees</td>
+                    <td>42 / 44</td>
+                    <td>95%</td>
+                    <td><span class="badge-label badge-active">Active</span></td>
+                  </tr>
+                  <tr>
+                    <td>Sustainability & ESG Principles</td>
+                    <td>Operations & Supply</td>
+                    <td>10 / 12</td>
+                    <td>83%</td>
+                    <td><span class="badge-label badge-active">Active</span></td>
+                  </tr>
+                  <tr>
+                    <td>Workplace Inclusion Seminar</td>
+                    <td>Managers</td>
+                    <td>5 / 5</td>
+                    <td>100%</td>
+                    <td><span class="badge-label badge-completed">Completed</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Panel 5: Governance -->
+      <section id="governance-panel" class="content-panel">
+        <div class="tab-container">
+          <button class="tab-btn active tab-gov" onclick="switchSubTab('gov', 'policies')">Policies & Codes</button>
+          <button class="tab-btn tab-gov" onclick="switchSubTab('gov', 'acknowledgements')">Acknowledgements</button>
+          <button class="tab-btn tab-gov" onclick="switchSubTab('gov', 'audits')">Audits</button>
+          <button class="tab-btn tab-gov" onclick="switchSubTab('gov', 'compliance')">Compliance Issues</button>
+        </div>
+        
+        <!-- Subtab 1: Policies -->
+        <div id="gov-policies-tab" class="tab-content active">
+          <div class="panel-header-section">
+            <div class="panel-header-title">
+              <h3>Governance Policies Catalog</h3>
+              <p>Organizational policies, operational guidelines, and ethical standards.</p>
+            </div>
+            <button class="btn btn-gov admin-only" onclick="openModal('policy')">
+              <i data-lucide="plus"></i> Add New Policy
+            </button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Policy Title</th>
+                  <th>Description</th>
+                  <th>Module</th>
+                  <th>Version</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="policies-table">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <!-- Subtab 2: Acknowledgements -->
+        <div id="gov-acknowledgements-tab" class="tab-content">
+          <div class="panel-header-section">
+            <div class="panel-header-title">
+              <h3>Employee Acknowledgement Log</h3>
+              <p>Monitors employee read receipt confirmations for corporate governance policies.</p>
+            </div>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Policy Title</th>
+                  <th>Acknowledged Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="acknowledgements-table">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <!-- Subtab 3: Audits -->
+        <div id="gov-audits-tab" class="tab-content">
+          <div class="panel-header-section">
+            <div class="panel-header-title">
+              <h3>Governance & ESG Audits</h3>
+              <p>Tracking of internal and external operational compliance reviews.</p>
+            </div>
+            <button class="btn btn-gov admin-only" onclick="openModal('audit')">
+              <i data-lucide="plus"></i> Log Audit
+            </button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Audit Reference</th>
+                  <th>Auditor</th>
+                  <th>Audit Date</th>
+                  <th>Audited Department</th>
+                  <th>Scope</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="audits-table">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <!-- Subtab 4: Compliance Issues -->
+        <div id="gov-compliance-tab" class="tab-content">
+          <div class="panel-header-section">
+            <div class="panel-header-title">
+              <h3>Compliance Issues Tracker</h3>
+              <p>Monitors violations, corrective action requests, and operational non-compliance issues.</p>
+            </div>
+            <button class="btn btn-gov admin-only" onclick="openModal('compliance')">
+              <i data-lucide="plus"></i> Raise Compliance Issue
+            </button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Issue ID</th>
+                  <th>Linked Audit</th>
+                  <th>Severity</th>
+                  <th>Description</th>
+                  <th>Owner</th>
+                  <th>Due Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="compliance-table">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Panel 6: Gamification -->
+      <section id="gamification-panel" class="content-panel">
+        <div class="tab-container">
+          <button class="tab-btn active tab-gam" onclick="switchSubTab('gam', 'challenges')">Sustainability Challenges</button>
+          <button class="tab-btn tab-gam" onclick="switchSubTab('gam', 'badges')">Badges Earned</button>
+          <button class="tab-btn tab-gam" onclick="switchSubTab('gam', 'rewards')">Rewards Catalog</button>
+          <button class="tab-btn tab-gam" onclick="switchSubTab('gam', 'leaderboards')">Leaderboards</button>
+        </div>
+        
+        <!-- Subtab 1: Challenges -->
+        <div id="gam-challenges-tab" class="tab-content active">
+          <div class="panel-header-section">
+            <div class="panel-header-title">
+              <h3>Sustainability Challenges</h3>
+              <p>Participate in active environmental challenges to earn XP and unlock badges.</p>
+            </div>
+            <button class="btn btn-gam admin-only" onclick="openModal('challenge')">
+              <i data-lucide="plus"></i> Create Challenge
+            </button>
+          </div>
+          
+          <div class="challenges-grid" id="challenges-grid">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+        
+        <!-- Subtab 2: Badges -->
+        <div id="gam-badges-tab" class="tab-content">
+          <div class="panel-header-section">
+            <div class="panel-header-title">
+              <h3>Achievement Badges</h3>
+              <p>Badges automatically unlock when employee milestones are met.</p>
+            </div>
+          </div>
+          <div class="badges-container" id="badges-grid">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+        
+        <!-- Subtab 3: Rewards -->
+        <div id="gam-rewards-tab" class="tab-content">
+          <div class="panel-header-section">
+            <div class="panel-header-title">
+              <h3>Rewards Catalog</h3>
+              <p>Redeem your points/XP for premium carbon offsets, materials, or vouchers.</p>
+            </div>
+            <button class="btn btn-gam admin-only" onclick="openModal('reward')">
+              <i data-lucide="plus"></i> Add Reward Item
+            </button>
+          </div>
+          <div class="rewards-grid" id="rewards-grid">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+        
+        <!-- Subtab 4: Leaderboards -->
+        <div id="gam-leaderboards-tab" class="tab-content">
+          <div class="panel-header-section">
+            <div class="panel-header-title">
+              <h3>Department & Employee Leaderboards</h3>
+              <p>Ranks employees by individual XP, and departments by aggregated total score.</p>
+            </div>
+          </div>
+          
+          <div class="grid-cols-2">
+            <!-- Employee Rankings -->
+            <div class="card">
+              <div class="card-title" style="margin-bottom: 20px;">Top Green Employees</div>
+              <div class="table-container" style="border: none; background: none; margin-bottom: 0;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Rank</th>
+                      <th>Employee</th>
+                      <th>Department</th>
+                      <th>XP Total</th>
+                    </tr>
+                  </thead>
+                  <tbody id="employee-leaderboard-full">
+                    <!-- Rendered dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            
+            <!-- Department Rankings -->
+            <div class="card">
+              <div class="card-title" style="margin-bottom: 20px;">Department Leaderboard</div>
+              <div class="table-container" style="border: none; background: none; margin-bottom: 0;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Rank</th>
+                      <th>Department</th>
+                      <th>Total ESG Score</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dept-leaderboard-full">
+                    <!-- Rendered dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      
+      <!-- Panel 7: Reports -->
+      <section id="reports-panel" class="content-panel">
+        <div class="panel-header-section">
+          <div class="panel-header-title">
+            <h2>ESG Reports & Analytics</h2>
+            <p>Generate summary reports for stakeholders or build a custom report filtered by departments, modules, dates, and categories.</p>
+          </div>
+        </div>
+        
+        <div class="tab-container" style="margin-bottom: 30px;">
+          <button class="tab-btn active" onclick="switchReportTab('prebuilt')">Standard Reports</button>
+          <button class="tab-btn" onclick="switchReportTab('builder')">Custom Report Builder</button>
+        </div>
+        
+        <!-- Tab Content 1: Prebuilt Reports -->
+        <div id="reports-prebuilt" class="reports-subview active">
+          <div class="grid-cols-4">
+            <div class="card" style="cursor: pointer;" onclick="generatePrebuiltReport('environmental')">
+              <i data-lucide="leaf" style="color: var(--color-env); margin-bottom: 12px; width: 32px; height: 32px;"></i>
+              <h3 style="font-size: 1rem; margin-bottom: 8px;">Environmental Report</h3>
+              <p style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.35;">Carbon accountings, Scope emissions, products footprint, goals performance.</p>
+            </div>
+            <div class="card" style="cursor: pointer;" onclick="generatePrebuiltReport('social')">
+              <i data-lucide="users" style="color: var(--color-soc); margin-bottom: 12px; width: 32px; height: 32px;"></i>
+              <h3 style="font-size: 1rem; margin-bottom: 8px;">Social Report</h3>
+              <p style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.35;">CSR participation rates, training summaries, diversity status, volunteer hours.</p>
+            </div>
+            <div class="card" style="cursor: pointer;" onclick="generatePrebuiltReport('governance')">
+              <i data-lucide="shield" style="color: var(--color-gov); margin-bottom: 12px; width: 32px; height: 32px;"></i>
+              <h3 style="font-size: 1rem; margin-bottom: 8px;">Governance Report</h3>
+              <p style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.35;">Policy acknowledgement coverage, audit ratings, compliance issues, and resolution speeds.</p>
+            </div>
+            <div class="card" style="cursor: pointer;" onclick="generatePrebuiltReport('summary')">
+              <i data-lucide="award" style="color: var(--color-gam); margin-bottom: 12px; width: 32px; height: 32px;"></i>
+              <h3 style="font-size: 1rem; margin-bottom: 8px;">ESG Summary Report</h3>
+              <p style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.35;">Unified overview of scores, gamification leadership boards, and top indicators.</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Tab Content 2: Custom Report Builder -->
+        <div id="reports-builder" class="reports-subview" style="display: none;">
+          <div class="report-builder-layout">
+            <!-- Filter Sidebar -->
+            <div class="card report-filters-card">
+              <div class="card-title" style="margin-bottom: 18px;">Filter Report</div>
+              
+              <div class="form-group">
+                <label for="rep-filter-module">Module Segment</label>
+                <select id="rep-filter-module" class="form-control">
+                  <option value="All">All Modules</option>
+                  <option value="Environmental">Environmental</option>
+                  <option value="Social">Social</option>
+                  <option value="Governance">Governance</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label for="rep-filter-dept">Department</label>
+                <select id="rep-filter-dept" class="form-control">
+                  <option value="All">All Departments</option>
+                  <!-- Filled dynamically -->
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label for="rep-filter-category">ESG Category</label>
+                <select id="rep-filter-category" class="form-control">
+                  <option value="All">All Categories</option>
+                  <!-- Filled dynamically -->
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label for="rep-filter-employee">Employee</label>
+                <select id="rep-filter-employee" class="form-control">
+                  <option value="All">All Employees</option>
+                  <!-- Filled dynamically -->
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label for="rep-filter-challenge">Challenge</label>
+                <select id="rep-filter-challenge" class="form-control">
+                  <option value="All">All Challenges</option>
+                  <!-- Filled dynamically -->
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label for="rep-filter-start">Start Date</label>
+                <input type="date" id="rep-filter-start" class="form-control">
+              </div>
+              
+              <div class="form-group">
+                <label for="rep-filter-end">End Date</label>
+                <input type="date" id="rep-filter-end" class="form-control">
+              </div>
+              
+              <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="executeCustomReport()">
+                <i data-lucide="search"></i> Generate Report
+              </button>
+            </div>
+            
+            <!-- Preview and Export Panel -->
+            <div class="report-preview-container">
+              <div class="report-export-buttons">
+                <button class="btn btn-secondary" onclick="exportReport('csv')"><i data-lucide="download"></i> Export CSV</button>
+                <button class="btn btn-secondary" onclick="exportReport('excel')"><i data-lucide="file-spreadsheet"></i> Export Excel</button>
+                <button class="btn btn-primary" onclick="exportReport('pdf')"><i data-lucide="file-text"></i> Print PDF</button>
+              </div>
+              
+              <div class="card" style="flex-grow: 1; padding: 32px;" id="report-printable-area">
+                <div style="text-align: center; border-bottom: 2px solid var(--border-color); padding-bottom: 20px; margin-bottom: 24px;">
+                  <h2 style="margin: 0; font-size: 1.8rem;" id="report-print-title">EcoSphere Custom ESG Report</h2>
+                  <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 6px;" id="report-print-meta">Generated on 2026-07-12 | All Departments</p>
+                </div>
+                
+                <div id="report-rendered-content">
+                  <div style="text-align: center; padding: 50px 0; color: var(--text-muted);">
+                    <i data-lucide="file-search" style="width: 48px; height: 48px; margin-bottom: 12px; stroke-width: 1.5;"></i>
+                    <p>Select filters and click "Generate Report" to view analytics and export data.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Panel 8: Settings & Administration -->
+      <section id="settings-panel" class="content-panel">
+        <div class="settings-layout">
+          <!-- General ESG Config -->
+          <div class="card">
+            <div class="card-title" style="margin-bottom: 20px; color: var(--color-env);">ESG Segment Weighting</div>
+            
+            <div class="form-group">
+              <label for="weight-env">Environmental Weight: <span id="weight-env-val">40</span>%</label>
+              <input type="range" id="weight-env" min="0" max="100" value="40" class="form-control" style="padding: 0; height: 6px; cursor: pointer;" oninput="updateWeightsUI()">
+            </div>
+            
+            <div class="form-group">
+              <label for="weight-soc">Social Weight: <span id="weight-soc-val">30</span>%</label>
+              <input type="range" id="weight-soc" min="0" max="100" value="30" class="form-control" style="padding: 0; height: 6px; cursor: pointer;" oninput="updateWeightsUI()">
+            </div>
+            
+            <div class="form-group">
+              <label for="weight-gov">Governance Weight: <span id="weight-gov-val">30</span>%</label>
+              <input type="range" id="weight-gov" min="0" max="100" value="30" class="form-control" style="padding: 0; height: 6px; cursor: pointer;" oninput="updateWeightsUI()">
+            </div>
+            
+            <div id="weights-error" style="color: var(--color-danger); font-size: 0.8rem; margin-top: -10px; margin-bottom: 12px; display: none;">Weights must sum up to 100%.</div>
+            
+            <button class="btn btn-primary" onclick="saveESGWeights()" style="margin-top: 8px;">Save Weightings</button>
+            
+            <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 24px 0;">
+            
+            <div class="card-title" style="margin-bottom: 20px; color: var(--color-soc);">Business Rule Toggles</div>
+            
+            <div class="form-group" style="display: flex; align-items: center; justify-content: space-between;">
+              <div>
+                <strong style="font-size: 0.9rem; display: block;">Auto Emission Calculation</strong>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">Calculate carbon footprints from ERP operations instantly</span>
+              </div>
+              <input type="checkbox" id="toggle-auto-emission" style="width: 20px; height: 20px; cursor: pointer;" onchange="saveBusinessToggles()">
+            </div>
+            
+            <div class="form-group" style="display: flex; align-items: center; justify-content: space-between; margin-top: 18px;">
+              <div>
+                <strong style="font-size: 0.9rem; display: block;">CSR Evidence Requirement</strong>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">Employees must upload proof/evidence files to submit CSR activities</span>
+              </div>
+              <input type="checkbox" id="toggle-evidence-req" style="width: 20px; height: 20px; cursor: pointer;" onchange="saveBusinessToggles()">
+            </div>
+            
+            <div class="form-group" style="display: flex; align-items: center; justify-content: space-between; margin-top: 18px;">
+              <div>
+                <strong style="font-size: 0.9rem; display: block;">Badge Auto-Award</strong>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">Automatically grant achievement badges on criteria completion</span>
+              </div>
+              <input type="checkbox" id="toggle-badge-auto" style="width: 20px; height: 20px; cursor: pointer;" onchange="saveBusinessToggles()">
+            </div>
+          </div>
+          
+          <!-- Master Data Management: Departments & Categories -->
+          <div style="display: flex; flex-direction: column; gap: 24px;">
+            <!-- Departments Management -->
+            <div class="card">
+              <div class="panel-header-section" style="margin-bottom: 12px;">
+                <div class="card-title" style="color: var(--color-gov); margin-bottom: 0;">Departments Master</div>
+                <button class="btn btn-secondary btn-primary" style="padding: 6px 12px; font-size: 0.75rem;" onclick="openModal('department')">
+                  <i data-lucide="plus"></i> Add
+                </button>
+              </div>
+              <div class="table-container" style="max-height: 180px; overflow-y: auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Code</th>
+                      <th>Head</th>
+                      <th>Headcount</th>
+                    </tr>
+                  </thead>
+                  <tbody id="settings-depts-table">
+                    <!-- Dynamic -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            
+            <!-- Categories Management -->
+            <div class="card">
+              <div class="panel-header-section" style="margin-bottom: 12px;">
+                <div class="card-title" style="color: var(--color-gam); margin-bottom: 0;">Shared Categories</div>
+                <button class="btn btn-secondary btn-primary" style="padding: 6px 12px; font-size: 0.75rem;" onclick="openModal('category')">
+                  <i data-lucide="plus"></i> Add
+                </button>
+              </div>
+              <div class="table-container" style="max-height: 180px; overflow-y: auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Category Name</th>
+                      <th>Type</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="settings-categories-table">
+                    <!-- Dynamic -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            
+            <!-- Notification Settings -->
+            <div class="card">
+              <div class="card-title" style="color: var(--color-soc); margin-bottom: 16px;">Notification Settings</div>
+              
+              <div class="form-group" style="display: flex; align-items: center; justify-content: space-between;">
+                <label for="notif-compliance" style="margin-bottom: 0;">Notify when Compliance Issue is Raised/Overdue</label>
+                <input type="checkbox" id="notif-compliance" style="width: 18px; height: 18px; cursor: pointer;" onchange="saveNotificationSettings()">
+              </div>
+              
+              <div class="form-group" style="display: flex; align-items: center; justify-content: space-between; margin-top: 12px;">
+                <label for="notif-approvals" style="margin-bottom: 0;">Notify on CSR/Challenge Approval Decisions</label>
+                <input type="checkbox" id="notif-approvals" style="width: 18px; height: 18px; cursor: pointer;" onchange="saveNotificationSettings()">
+              </div>
+              
+              <div class="form-group" style="display: flex; align-items: center; justify-content: space-between; margin-top: 12px;">
+                <label for="notif-policy" style="margin-bottom: 0;">Notify on Policy Acknowledgement Reminders</label>
+                <input type="checkbox" id="notif-policy" style="width: 18px; height: 18px; cursor: pointer;" onchange="saveNotificationSettings()">
+              </div>
+              
+              <div class="form-group" style="display: flex; align-items: center; justify-content: space-between; margin-top: 12px;">
+                <label for="notif-badge" style="margin-bottom: 0;">Notify when Badge is Unlocked</label>
+                <input type="checkbox" id="notif-badge" style="width: 18px; height: 18px; cursor: pointer;" onchange="saveNotificationSettings()">
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+    </main>
+  </div>
+  
+  <!-- MODALS -->
+  
+  <!-- Modal 1: Log ERP Operation -->
+  <div id="modal-erp" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <span class="modal-title">Simulate Operational ERP Record</span>
+        <button class="modal-close" onclick="closeModal('erp')">&times;</button>
+      </div>
+      <form onsubmit="handleERPLog(event)">
+        <div class="form-group">
+          <label for="erp-type">Operation Module / Type</label>
+          <select id="erp-type" class="form-control" required onchange="handleERPTypeChange(this.value)">
+            <option value="Purchase">Purchase (electricity, gas, supplies)</option>
+            <option value="Manufacturing">Manufacturing (production floor runs)</option>
+            <option value="Expense">Expense (flights, taxi mileage, materials)</option>
+            <option value="Fleet">Fleet Services (gasoline, diesel vehicle fills)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="erp-details">Description / Details</label>
+          <input type="text" id="erp-details" class="form-control" placeholder="e.g. Electricity bill for Building B" required>
+        </div>
+        <div class="grid-cols-2" style="grid-template-columns: 1fr 1fr; margin-bottom: 0; gap: 14px;">
+          <div class="form-group">
+            <label for="erp-value">Activity Value</label>
+            <input type="number" id="erp-value" class="form-control" placeholder="e.g. 500" step="any" required>
+          </div>
+          <div class="form-group">
+            <label for="erp-factor-link">Linked Emission Factor</label>
+            <select id="erp-factor-link" class="form-control" required>
+              <!-- Filled in JS based on type -->
+            </select>
+          </div>
+        </div>
+        <div class="grid-cols-2" style="grid-template-columns: 1fr 1fr; margin-bottom: 0; gap: 14px;">
+          <div class="form-group">
+            <label for="erp-dept">Responsible Department</label>
+            <select id="erp-dept" class="form-control" required>
+              <!-- Filled in JS -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="erp-date">Date</label>
+            <input type="date" id="erp-date" class="form-control" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('erp')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Log Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Modal 2: Add Carbon Transaction Manual -->
+  <div id="modal-carbon" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <span class="modal-title">Manual Carbon Transaction</span>
+        <button class="modal-close" onclick="closeModal('carbon')">&times;</button>
+      </div>
+      <form onsubmit="handleManualCarbonLog(event)">
+        <div class="form-group">
+          <label for="carb-record">Source Reference / ID</label>
+          <input type="text" id="carb-record" class="form-control" placeholder="e.g. MANUAL-102" required>
+        </div>
+        <div class="form-group">
+          <label for="carb-source-type">Source Module</label>
+          <select id="carb-source-type" class="form-control" required>
+            <option value="Purchase">Purchase</option>
+            <option value="Manufacturing">Manufacturing</option>
+            <option value="Expense">Expense</option>
+            <option value="Fleet">Fleet</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="carb-qty">Activity Quantity Description</label>
+          <input type="text" id="carb-qty" class="form-control" placeholder="e.g. 500 kWh electricity" required>
+        </div>
+        <div class="form-group">
+          <label for="carb-emission">Calculated Emission (kg CO2e)</label>
+          <input type="number" id="carb-emission" class="form-control" placeholder="e.g. 225" step="any" required>
+        </div>
+        <div class="grid-cols-2" style="grid-template-columns: 1fr 1fr; margin-bottom: 0; gap: 14px;">
+          <div class="form-group">
+            <label for="carb-dept">Department</label>
+            <select id="carb-dept" class="form-control" required>
+              <!-- Filled in JS -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="carb-date">Date</label>
+            <input type="date" id="carb-date" class="form-control" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('carbon')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Transaction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Modal 3: Add Emission Factor -->
+  <div id="modal-factor" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <span class="modal-title">New Emission Factor</span>
+        <button class="modal-close" onclick="closeModal('factor')">&times;</button>
+      </div>
+      <form onsubmit="handleFactorLog(event)">
+        <div class="form-group">
+          <label for="fact-name">Name</label>
+          <input type="text" id="fact-name" class="form-control" placeholder="e.g. Natural Gas" required>
+        </div>
+        <div class="grid-cols-3" style="grid-template-columns: 1.2fr 1fr 1fr; margin-bottom: 0; gap: 10px;">
+          <div class="form-group">
+            <label for="fact-cat">Category</label>
+            <input type="text" id="fact-cat" class="form-control" placeholder="Utility" required>
+          </div>
+          <div class="form-group">
+            <label for="fact-multiplier">Factor</label>
+            <input type="number" id="fact-multiplier" class="form-control" placeholder="1.88" step="any" required>
+          </div>
+          <div class="form-group">
+            <label for="fact-unit">Unit</label>
+            <input type="text" id="fact-unit" class="form-control" placeholder="m3" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="fact-desc">Description</label>
+          <textarea id="fact-desc" class="form-control" style="height: 60px;" placeholder="Emissions from Natural Gas usage" required></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('factor')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Factor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Modal 4: Add Product Profile -->
+  <div id="modal-product" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <span class="modal-title">Create Product ESG Profile</span>
+        <button class="modal-close" onclick="closeModal('product')">&times;</button>
+      </div>
+      <form onsubmit="handleProductLog(event)">
+        <div class="form-group">
+          <label for="prod-name">Product Name</label>
+          <input type="text" id="prod-name" class="form-control" placeholder="e.g. Ergonomic Office Chair" required>
+        </div>
+        <div class="grid-cols-3" style="grid-template-columns: 1fr 1fr 1fr; margin-bottom: 0; gap: 10px;">
+          <div class="form-group">
+            <label for="prod-footprint">Carbon Footprint (kg CO2e)</label>
+            <input type="number" id="prod-footprint" class="form-control" placeholder="45" step="any" required>
+          </div>
+          <div class="form-group">
+            <label for="prod-recyclable">Recyclable</label>
+            <select id="prod-recyclable" class="form-control" required>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="prod-supplier">Supplier ESG Rating</label>
+            <input type="text" id="prod-supplier" class="form-control" placeholder="A+" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('product')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Modal 5: Add Goal -->
+  <div id="modal-goal" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <span class="modal-title">Create Sustainability Goal</span>
+        <button class="modal-close" onclick="closeModal('goal')">&times;</button>
+      </div>
+      <form onsubmit="handleGoalLog(event)">
+        <div class="form-group">
+          <label for="goal-title">Goal Target Title</label>
+          <input type="text" id="goal-title" class="form-control" placeholder="e.g. Reduce emissions by 15%" required>
+        </div>
+        <div class="grid-cols-2" style="grid-template-columns: 1fr 1fr; margin-bottom: 0; gap: 12px;">
+          <div class="form-group">
+            <label for="goal-cat">Category</label>
+            <input type="text" id="goal-cat" class="form-control" placeholder="Emissions" required>
+          </div>
+          <div class="form-group">
+            <label for="goal-dept">Assigned Department</label>
+            <select id="goal-dept" class="form-control" required>
+              <!-- Dynamic -->
+            </select>
+          </div>
+        </div>
+        <div class="grid-cols-3" style="grid-template-columns: 1.2fr 1.2fr 1fr; margin-bottom: 0; gap: 10px;">
+          <div class="form-group">
+            <label for="goal-target">Target Value</label>
+            <input type="number" id="goal-target" class="form-control" placeholder="10000" step="any" required>
+          </div>
+          <div class="form-group">
+            <label for="goal-current">Current Value</label>
+            <input type="number" id="goal-current" class="form-control" placeholder="0" step="any" required>
+          </div>
+          <div class="form-group">
+            <label for="goal-unit">Unit</label>
+            <input type="text" id="goal-unit" class="form-control" placeholder="kg CO2e" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="goal-deadline">Deadline Date</label>
+          <input type="date" id="goal-deadline" class="form-control" required>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('goal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Goal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Modal 6: Plan CSR Activity -->
+  <div id="modal-csr" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <span class="modal-title">Plan CSR Activity</span>
+        <button class="modal-close" onclick="closeModal('csr')">&times;</button>
+      </div>
+      <form onsubmit="handleCSRLog(event)">
+        <div class="form-group">
+          <label for="csr-title">Activity Title</label>
+          <input type="text" id="csr-title" class="form-control" placeholder="e.g. Volunteer at Soup Kitchen" required>
+        </div>
+        <div class="form-group">
+          <label for="csr-desc">Description</label>
+          <textarea id="csr-desc" class="form-control" style="height: 60px;" placeholder="Event summary details..." required></textarea>
+        </div>
+        <div class="grid-cols-2" style="grid-template-columns: 1fr 1fr; margin-bottom: 0; gap: 14px;">
+          <div class="form-group">
+            <label for="csr-cat">Category</label>
+            <select id="csr-cat" class="form-control" required>
+              <!-- Dynamic Categories of type CSR Activity -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="csr-pts">Points Offered</label>
+            <input type="number" id="csr-pts" class="form-control" placeholder="100" required>
+          </div>
+        </div>
+        <div class="grid-cols-2" style="grid-template-columns: 1fr 1fr; margin-bottom: 0; gap: 14px;">
+          <div class="form-group">
+            <label for="csr-organizer">Organizer / Owner</label>
+            <input type="text" id="csr-organizer" class="form-control" placeholder="e.g. HR Department" required>
+          </div>
+          <div class="form-group">
+            <label for="csr-date">Event Date</label>
+            <input type="date" id="csr-date" class="form-control" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('csr')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Plan Event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Modal 7: Add Policy -->
+  <div id="modal-policy" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <span class="modal-title">Create Governance Policy</span>
+        <button class="modal-close" onclick="closeModal('policy')">&times;</button>
+      </div>
+      <form onsubmit="handlePolicyLog(event)">
+        <div class="form-group">
+          <label for="pol-title">Policy Title</label>
+          <input type="text" id="pol-title" class="form-control" placeholder="e.g. Supplier Code of Conduct" required>
+        </div>
+        <div class="form-group">
+          <label for="pol-desc">Description & Purpose</label>
+          <textarea id="pol-desc" class="form-control" style="height: 80px;" placeholder="Detail policy guidelines..." required></textarea>
+        </div>
+        <div class="grid-cols-2" style="grid-template-columns: 1fr 1fr; margin-bottom: 0; gap: 14px;">
+          <div class="form-group">
+            <label for="pol-module">Module Segment</label>
+            <select id="pol-module" class="form-control" required>
+              <option value="Governance">Governance</option>
+              <option value="Environmental">Environmental</option>
+              <option value="Social">Social</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="pol-version">Version Code</label>
+            <input type="text" id="pol-version" class="form-control" placeholder="e.g. V1.0" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('policy')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Publish Policy</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Modal 8: Log Audit -->
+  <div id="modal-audit" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <span class="modal-title">Record Compliance Audit</span>
+        <button class="modal-close" onclick="closeModal('audit')">&times;</button>
+      </div>
+      <form onsubmit="handleAuditLog(event)">
+        <div class="form-group">
+          <label for="aud-title">Audit Title / Reference</label>
+          <input type="text" id="aud-title" class="form-control" placeholder="e.g. Q3 Ethics Audit" required>
+        </div>
+        <div class="form-group">
+          <label for="aud-auditor">Auditor Entity</label>
+          <input type="text" id="aud-auditor" class="form-control" placeholder="e.g. Internal Compliance Team" required>
+        </div>
+        <div class="grid-cols-3" style="grid-template-columns: 1fr 1fr 1fr; margin-bottom: 0; gap: 10px;">
+          <div class="form-group">
+            <label for="aud-dept">Audited Dept</label>
+            <select id="aud-dept" class="form-control" required>
+              <!-- Dynamic -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="aud-scope">Scope</label>
+            <select id="aud-scope" class="form-control" required>
+              <option value="Environmental">Environmental</option>
+              <option value="Social">Social</option>
+              <option value="Governance">Governance</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="aud-date">Audit Date</label>
+            <input type="date" id="aud-date" class="form-control" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="aud-status">Status</label>
+          <select id="aud-status" class="form-control" required>
+            <option value="Draft">Draft</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('audit')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Audit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Modal 9: Raise Compliance Issue -->
+  <div id="modal-compliance" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <span class="modal-title">Raise Compliance Issue</span>
+        <button class="modal-close" onclick="closeModal('compliance')">&times;</button>
+      </div>
+      <form onsubmit="handleComplianceLog(event)">
+        <div class="form-group">
+          <label for="comp-audit">Linked Audit Reference</label>
+          <select id="comp-audit" class="form-control" required>
+            <!-- Dynamic list of audits -->
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="comp-desc">Violation Description</label>
+          <textarea id="comp-desc" class="form-control" style="height: 60px;" placeholder="Detail findings and violations..." required></textarea>
+        </div>
+        <div class="grid-cols-3" style="grid-template-columns: 1fr 1fr 1fr; margin-bottom: 0; gap: 10px;">
+          <div class="form-group">
+            <label for="comp-severity">Severity</label>
+            <select id="comp-severity" class="form-control" required>
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="comp-owner">Owner (Assigned To)</label>
+            <select id="comp-owner" class="form-control" required>
+              <!-- Filled in JS with list of employees -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="comp-due">Due Date</label>
+            <input type="date" id="comp-due" class="form-control" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('compliance')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Raise Issue</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Modal 10: Create Challenge -->
+  <div id="modal-challenge" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <span class="modal-title">Create Sustainability Challenge</span>
+        <button class="modal-close" onclick="closeModal('challenge')">&times;</button>
+      </div>
+      <form onsubmit="handleChallengeLog(event)">
+        <div class="form-group">
+          <label for="chal-title">Challenge Title</label>
+          <input type="text" id="chal-title" class="form-control" placeholder="e.g. Zero Plastic Cup Week" required>
+        </div>
+        <div class="form-group">
+          <label for="chal-desc">Description & Instructions</label>
+          <textarea id="chal-desc" class="form-control" style="height: 60px;" placeholder="Describe what employees need to do..." required></textarea>
+        </div>
+        <div class="grid-cols-3" style="grid-template-columns: 1fr 1fr 1fr; margin-bottom: 0; gap: 10px;">
+          <div class="form-group">
+            <label for="chal-cat">Category</label>
+            <select id="chal-cat" class="form-control" required>
+              <!-- Categories of type Challenge -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="chal-xp">XP Offered</label>
+            <input type="number" id="chal-xp" class="form-control" placeholder="100" required>
+          </div>
+          <div class="form-group">
+            <label for="chal-difficulty">Difficulty</label>
+            <select id="chal-difficulty" class="form-control" required>
+              <option value="Easy">Easy</option>
+              <option value="Medium">Medium</option>
+              <option value="Hard">Hard</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-cols-2" style="grid-template-columns: 1fr 1fr; margin-bottom: 0; gap: 12px;">
+          <div class="form-group">
+            <label for="chal-evidence">Evidence Required</label>
+            <select id="chal-evidence" class="form-control" required>
+              <option value="Yes">Yes (Proof file mandatory)</option>
+              <option value="No">No (Self-attestation)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="chal-due">Deadline Date</label>
+            <input type="date" id="chal-due" class="form-control" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('challenge')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Challenge</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Modal 11: Add Reward -->
+  <div id="modal-reward" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <span class="modal-title">Add Reward Item</span>
+        <button class="modal-close" onclick="closeModal('reward')">&times;</button>
+      </div>
+      <form onsubmit="handleRewardLog(event)">
+        <div class="form-group">
+          <label for="rew-name">Reward Item Name</label>
+          <input type="text" id="rew-name" class="form-control" placeholder="e.g. Planting a Tree" required>
+        </div>
+        <div class="form-group">
+          <label for="rew-desc">Description</label>
+          <textarea id="rew-desc" class="form-control" style="height: 60px;" placeholder="Item details..." required></textarea>
+        </div>
+        <div class="grid-cols-2" style="grid-template-columns: 1fr 1fr; margin-bottom: 0; gap: 14px;">
+          <div class="form-group">
+            <label for="rew-pts">Points Required</label>
+            <input type="number" id="rew-pts" class="form-control" placeholder="200" required>
+          </div>
+          <div class="form-group">
+            <label for="rew-stock">Initial Stock</label>
+            <input type="number" id="rew-stock" class="form-control" placeholder="10" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('reward')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Modal 12: Submit Evidence Proof (CSR & Challenge) -->
+  <div id="modal-submit-proof" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <span class="modal-title" id="proof-modal-title">Submit Evidence</span>
+        <button class="modal-close" onclick="closeModal('submit-proof')">&times;</button>
+      </div>
+      <form onsubmit="handleProofSubmit(event)">
+        <!-- Hidden elements to hold target item details -->
+        <input type="hidden" id="proof-target-type"> <!-- 'challenge' or 'csr' -->
+        <input type="hidden" id="proof-target-title"> <!-- Item Title -->
+        
+        <div class="form-group">
+          <p id="proof-modal-instruction" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">Submit proof file to complete action.</p>
+        </div>
+        
+        <div class="form-group">
+          <label for="proof-file-name">Mock File Upload Selection</label>
+          <div class="file-upload-drag" onclick="triggerMockFileUpload()">
+            <i data-lucide="upload-cloud"></i>
+            <p id="upload-status-text" style="font-size: 0.85rem; font-weight: 500;">Click to select mock file...</p>
+            <span style="font-size: 0.7rem; color: var(--text-muted); margin-top: 4px; display: block;">Supports JPG, PNG, PDF (Simulated)</span>
+          </div>
+          <!-- Hidden select to choose mock proof file -->
+          <select id="proof-file-select" class="form-control" style="margin-top: 12px;" onchange="updateMockFileSelection(this.value)">
+            <option value="">-- Choose simulated file --</option>
+            <option value="cycling_log_strava.png">cycling_log_strava.png</option>
+            <option value="energy_savings_meter.jpg">energy_savings_meter.jpg</option>
+            <option value="volunteer_soup_kitchen.png">volunteer_soup_kitchen.png</option>
+            <option value="sustainability_webinar_cert.pdf">sustainability_webinar_cert.pdf</option>
+            <option value="recycled_materials_receipt.jpg">recycled_materials_receipt.jpg</option>
+          </select>
+        </div>
+        
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('submit-proof')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Completion</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Modal 13: Add Department Master -->
+  <div id="modal-department" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <span class="modal-title">Add Department</span>
+        <button class="modal-close" onclick="closeModal('department')">&times;</button>
+      </div>
+      <form onsubmit="handleDepartmentAdd(event)">
+        <div class="form-group">
+          <label for="dept-name">Department Name</label>
+          <input type="text" id="dept-name" class="form-control" placeholder="e.g. Customer Support" required>
+        </div>
+        <div class="grid-cols-2" style="grid-template-columns: 1fr 1.2fr; margin-bottom: 0; gap: 12px;">
+          <div class="form-group">
+            <label for="dept-code">Code</label>
+            <input type="text" id="dept-code" class="form-control" placeholder="e.g. SUP" required>
+          </div>
+          <div class="form-group">
+            <label for="dept-head">Department Head</label>
+            <select id="dept-head" class="form-control" required>
+              <!-- Filled in JS with list of employees -->
+            </select>
+          </div>
+        </div>
+        <div class="grid-cols-2" style="grid-template-columns: 1fr 1fr; margin-bottom: 0; gap: 12px;">
+          <div class="form-group">
+            <label for="dept-parent">Parent Department</label>
+            <select id="dept-parent" class="form-control">
+              <option value="None">None</option>
+              <!-- Filled in JS -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="dept-count">Employee Count</label>
+            <input type="number" id="dept-count" class="form-control" placeholder="5" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('department')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Department</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Modal 14: Add Shared Category Master -->
+  <div id="modal-category" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <span class="modal-title">Add Category</span>
+        <button class="modal-close" onclick="closeModal('category')">&times;</button>
+      </div>
+      <form onsubmit="handleCategoryAdd(event)">
+        <div class="form-group">
+          <label for="cat-name">Category Name</label>
+          <input type="text" id="cat-name" class="form-control" placeholder="e.g. Social Support" required>
+        </div>
+        <div class="form-group">
+          <label for="cat-type">Type of Module</label>
+          <select id="cat-type" class="form-control" required>
+            <option value="CSR Activity">CSR Activity Category</option>
+            <option value="Challenge">Challenge Category</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('category')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Category</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- TOAST NOTIFICATIONS CONTAINER -->
+  <div class="toast-container" id="toast-container"></div>
+  
+  <!-- JAVASCRIPT LOGIC -->
+  <script src="seed.js"></script>
+  <script src="app.js"></script>
+  
+</body>
+</html>
