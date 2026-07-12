@@ -558,6 +558,18 @@ function renderDashboardView() {
     `;
   });
   
+  // Dynamic AI Insights text based on lowest average score segment
+  const minVal = Math.min(avgEnv, avgSoc, avgGov);
+  let insightText = "";
+  if (minVal === avgEnv) {
+    insightText = "<strong>EMERALD ADVISORY</strong>: Environmental scores are lagging. Carbon transaction analysis indicates Scope 1 fleet fuel emissions represent 53% of operational footprints. <em>Action: Try activating more energy-saving challenges, or configure stricter emission factors for transport.</em>";
+  } else if (minVal === avgSoc) {
+    insightText = "<strong>SKY ADVISORY</strong>: Social rating is down due to a lack of active CSR activity participations. <em>Action: Coordinate new community mentorship events, or switch to Employee View to log participation records and upload proof.</em>";
+  } else {
+    insightText = "<strong>INDIGO ADVISORY</strong>: Governance score requires attention. 2 compliance audits are currently in progress, and outstanding policy acknowledgements remain in Sales and HR. <em>Action: Dispatch automated acknowledgement alerts to pending employees.</em>";
+  }
+  document.getElementById('dashboard-ai-insights').innerHTML = insightText;
+  
   // Load Chart.js Visualization
   renderDashboardChart(deptScores);
 }
@@ -959,14 +971,21 @@ function renderGovernanceView() {
       }
       
       let actionCell = '';
-      if (isAdmin && issue.status === 'Open') {
+      if (issue.status === 'Open') {
         actionCell = `
-          <button class="btn btn-primary" style="padding: 4px 8px; font-size: 0.7rem;" onclick="resolveComplianceIssue(${index})">
-            Resolve
+          <button class="btn btn-soc" style="padding: 4px 8px; font-size: 0.7rem; margin-right: 4px;" onclick="openAIAdvisor('${issue.id}')">
+            <i data-lucide="sparkles" style="width:12px; height:12px; display:inline-block; vertical-align:middle; margin-right:2px;"></i> AI Plan
           </button>
         `;
+        if (isAdmin) {
+          actionCell += `
+            <button class="btn btn-primary" style="padding: 4px 8px; font-size: 0.7rem;" onclick="resolveComplianceIssue(${index})">
+              Resolve
+            </button>
+          `;
+        }
       } else {
-        actionCell = `<span style="font-size:0.8rem; color:var(--text-muted);">No actions</span>`;
+        actionCell = `<span style="font-size:0.8rem; color:var(--text-muted);">Resolved</span>`;
       }
       
       tbody.innerHTML += `
@@ -2407,5 +2426,90 @@ function checkOverdueComplianceIssues() {
   if (updated) {
     saveDB(db);
     updateHeaderStats();
+  }
+}
+
+// Gemini ESG AI Advisor Corrective Action generator
+function openAIAdvisor(issueId) {
+  const db = getDB();
+  const issue = db.complianceIssues.find(i => i.id === issueId);
+  if (!issue) return;
+
+  const contentEl = document.getElementById('ai-advisor-content');
+  const applyBtn = document.getElementById('ai-advisor-apply-btn');
+  const hiddenInput = document.getElementById('ai-advisor-issue-id');
+
+  hiddenInput.value = issueId;
+  
+  // Custom response advice based on the issue details
+  let analysis = "";
+  let actions = [];
+  let impact = "";
+  
+  if (issueId === 'CI-001') {
+    analysis = "<strong>Issue Analysis</strong>: Electronic waste (e-waste) stored in operations is not segregated. This breaches waste disposal policies and environmental regulations (WEEE/RoHS). Neglecting this risks hazardous leakages (lead, mercury) and corporate governance failure.";
+    actions = [
+      "Secure e-waste collection bins labeled explicitly 'Hazardous Waste - Recyclable E-Waste' inside the Operations storage floor by Friday.",
+      "Conduct a 15-minute briefing session on electronic waste handling for the operations staff.",
+      "Liaise with licensed recycling partner (CleanEarth Solutions) to arrange pick-up and secure standard disposal receipts."
+    ];
+    impact = "<strong>Projected Impact</strong>: Carbon Abatement: ~180 kg CO2e diverted. ESG Score Gain: +6 Environmental Points, +4 Governance Points. Cost: $0 (contracted vendor).";
+  } else if (issueId === 'CI-003') {
+    analysis = "<strong>Issue Analysis</strong>: Lagging employee compliance acknowledgements on Corporate Codes/Ethical Guidelines. Standard business conduct frameworks mandate 100% awareness rate to pass external audits (ISO 37001).";
+    actions = [
+      "Send automated reminders via the platform notification channel directly to the outstanding Sales department team members.",
+      "Include a brief overview of policy updates during the weekly Sales sync on Monday.",
+      "Acknowledge completions by offering 20 XP to employees who sign off by the end of the week."
+    ];
+    impact = "<strong>Projected Impact</strong>: Audit Readiness: 100% pass probability. ESG Score Gain: +12 Governance Points. Employee Engagement: +20 XP rewards.";
+  } else {
+    analysis = `<strong>Issue Analysis</strong>: Compliance issue raised under audit "${issue.audit}". A severity of ${issue.severity} requires corrective containment within the designated department.`;
+    actions = [
+      `Appoint department resource under the guidance of ${issue.owner} to lead the containment task.`,
+      "Draft a resolution procedure and complete the actions within 7 business days.",
+      "File evidence documents in the Governance module for audit review."
+    ];
+    impact = "<strong>Projected Impact</strong>: Escalation Risk: Minimized. ESG Score Gain: +5 Governance Points.";
+  }
+
+  let htmlContent = `
+    <div style="background: rgba(14, 165, 233, 0.05); border: 1px solid rgba(14, 165, 233, 0.15); padding: 16px; border-radius: var(--border-radius-md); margin-bottom: 16px;">
+      <p style="color:var(--text-main); font-size:0.85rem; line-height: 1.55;">${analysis}</p>
+    </div>
+    <h5 style="margin-bottom: 8px; color:var(--color-soc);">Recommended Corrective Actions</h5>
+    <ul style="padding-left: 20px; margin-bottom: 16px; font-size:0.85rem; line-height: 1.6;">
+  `;
+  
+  actions.forEach(act => {
+    htmlContent += `<li style="margin-bottom: 6px;">${act}</li>`;
+  });
+  
+  htmlContent += `
+    </ul>
+    <div style="background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.15); padding: 14px; border-radius: var(--border-radius-md); font-size: 0.8rem; line-height: 1.45; color: var(--color-env);">
+      ${impact}
+    </div>
+  `;
+
+  contentEl.innerHTML = htmlContent;
+  
+  // Show apply button only for admins
+  const isAdmin = db.currentUser === 'Admin';
+  applyBtn.style.display = (isAdmin && issue.status === 'Open') ? 'inline-flex' : 'none';
+
+  openModal('ai-advisor');
+}
+
+function applyAICorrectiveAction() {
+  const db = getDB();
+  const issueId = document.getElementById('ai-advisor-issue-id').value;
+  
+  const issueIdx = db.complianceIssues.findIndex(i => i.id === issueId);
+  if (issueIdx !== -1) {
+    db.complianceIssues[issueIdx].status = 'Resolved';
+    saveDB(db);
+    pushNotification(`Gemini ESG AI Plan applied. Compliance issue ${issueId} resolved.`, 'success');
+    closeModal('ai-advisor');
+    renderCurrentView();
   }
 }
